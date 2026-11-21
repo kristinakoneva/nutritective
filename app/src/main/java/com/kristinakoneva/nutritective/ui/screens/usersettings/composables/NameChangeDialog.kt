@@ -34,7 +34,6 @@ fun NameChangeDialog(
 ) {
     var newName by remember { mutableStateOf("") }
     var showInvalidNameError by remember { mutableStateOf(false) }
-    val focusManager = LocalFocusManager.current
 
     fun submitName() {
         if (newName.isNotBlank() && newName != currentName) {
@@ -51,6 +50,8 @@ fun NameChangeDialog(
         textContentColor = NutritectiveDialogDefaults.textContentColor,
         title = { Text(text = stringResource(R.string.enter_new_name_title)) },
         text = {
+            // the dialog is a window of its own: only its focus manager moves focus between the dialog's controls
+            val focusManager = LocalFocusManager.current
             Column {
                 OutlinedTextField(
                     value = newName,

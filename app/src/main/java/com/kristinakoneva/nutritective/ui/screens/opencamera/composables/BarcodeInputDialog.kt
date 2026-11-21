@@ -35,7 +35,6 @@ fun BarcodeInputDialog(
 ) {
     var barcode by remember { mutableStateOf("") }
     var showInvalidBarcodeError by remember { mutableStateOf(false) }
-    val focusManager = LocalFocusManager.current
 
     fun submitBarcode() {
         if (barcode.isNotBlank() && barcode.isDigitsOnly()) {
@@ -52,6 +51,8 @@ fun BarcodeInputDialog(
         textContentColor = NutritectiveDialogDefaults.textContentColor,
         title = { Text(text = stringResource(R.string.enter_product_barcode_title)) },
         text = {
+            // the dialog is a window of its own: only its focus manager moves focus between the dialog's controls
+            val focusManager = LocalFocusManager.current
             Column {
                 OutlinedTextField(
                     value = barcode,
