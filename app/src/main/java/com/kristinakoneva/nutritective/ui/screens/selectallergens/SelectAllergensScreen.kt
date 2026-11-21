@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,21 +30,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import com.kristinakoneva.nutritective.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.kristinakoneva.nutritective.ui.shared.base.BaseScreen
+import com.kristinakoneva.nutritective.R
 import com.kristinakoneva.nutritective.ui.screens.selectallergens.composables.CommonAllergenSelectionItem
 import com.kristinakoneva.nutritective.ui.screens.selectallergens.composables.ManuallyAddedAllergenSelectionItem
+import com.kristinakoneva.nutritective.ui.shared.accessibility.moveFocusOnTab
 import com.kristinakoneva.nutritective.ui.shared.accessibility.sectionHeading
 import com.kristinakoneva.nutritective.ui.shared.accessibility.semanticGrid
 import com.kristinakoneva.nutritective.ui.shared.accessibility.semanticSection
+import com.kristinakoneva.nutritective.ui.shared.base.BaseScreen
 import com.kristinakoneva.nutritective.ui.theme.large_icon_size
 import com.kristinakoneva.nutritective.ui.theme.nutritectiveButtonColors
 import com.kristinakoneva.nutritective.ui.theme.nutritectiveOutlinedTextFieldColors
@@ -89,6 +92,8 @@ fun SelectAllergensScreenContent(
     onNavigateBack: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current
+    // two columns at large text sizes, so allergen names fit without being cut off
+    val columnCount = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) 2 else 3
 
     Scaffold(
         topBar = {
@@ -137,11 +142,11 @@ fun SelectAllergensScreenContent(
                     .padding(top = spacing_2)
                     .padding(horizontal = spacing_3)
                     .semanticGrid(
-                        rowCount = (state.commonAllergens.size + 2) / 3,
-                        columnCount = 3,
+                        rowCount = (state.commonAllergens.size + columnCount - 1) / columnCount,
+                        columnCount = columnCount,
                     ),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                maxItemsInEachRow = 3
+                maxItemsInEachRow = columnCount
             ) {
                 val itemModifier = Modifier
                     .weight(1f)
@@ -154,7 +159,12 @@ fun SelectAllergensScreenContent(
                         modifier = itemModifier,
                         onClick = { onAllergenSelected(allergen.key) },
                         gridIndex = index,
+                        columnCount = columnCount,
                     )
+                }
+                // keeps the last row's items as wide as the others
+                repeat((columnCount - state.commonAllergens.size % columnCount) % columnCount) {
+                    Spacer(modifier = itemModifier)
                 }
             }
             }
@@ -178,11 +188,11 @@ fun SelectAllergensScreenContent(
                             .padding(top = spacing_2)
                             .padding(horizontal = spacing_3)
                             .semanticGrid(
-                                rowCount = (state.manuallyAddedAllergens.size + 2) / 3,
-                                columnCount = 3,
+                                rowCount = (state.manuallyAddedAllergens.size + columnCount - 1) / columnCount,
+                                columnCount = columnCount,
                             ),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        maxItemsInEachRow = 3
+                        maxItemsInEachRow = columnCount
                     ) {
                         val itemModifier = Modifier
                             .weight(1f)
@@ -194,7 +204,11 @@ fun SelectAllergensScreenContent(
                                 modifier = itemModifier,
                                 onClick = { onAllergenSelected(allergen) },
                                 gridIndex = index,
+                                columnCount = columnCount,
                             )
+                        }
+                        repeat((columnCount - state.manuallyAddedAllergens.size % columnCount) % columnCount) {
+                            Spacer(modifier = itemModifier)
                         }
                     }
                 }
@@ -221,7 +235,8 @@ fun SelectAllergensScreenContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(top = spacing_3)
-                        .padding(horizontal = spacing_3),
+                        .padding(horizontal = spacing_3)
+                        .moveFocusOnTab(focusManager),
                     maxLines = 2,
                     keyboardOptions = KeyboardOptions.Default.copy(
                         imeAction = ImeAction.Done
@@ -261,3 +276,4 @@ fun SelectAllergensScreenContent(
     }
 }
 
+private const val LARGE_FONT_SCALE = 1.5f

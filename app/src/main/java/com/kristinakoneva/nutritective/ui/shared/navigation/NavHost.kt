@@ -1,25 +1,19 @@
 package com.kristinakoneva.nutritective.ui.shared.navigation
 
-import androidx.compose.foundation.Image
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.kristinakoneva.nutritective.R
 import com.kristinakoneva.nutritective.ui.screens.analyzetext.AnalyzeTextScreen
 import com.kristinakoneva.nutritective.ui.screens.auth.AuthScreen
 import com.kristinakoneva.nutritective.ui.screens.detectioninfo.DetectionInfoScreen
@@ -30,10 +24,9 @@ import com.kristinakoneva.nutritective.ui.screens.opencamera.OpenCameraScreen
 import com.kristinakoneva.nutritective.ui.screens.scanbarcode.ScanBarcodeScreen
 import com.kristinakoneva.nutritective.ui.screens.selectallergens.SelectAllergensScreen
 import com.kristinakoneva.nutritective.ui.screens.usersettings.UserSettingsScreen
+import com.kristinakoneva.nutritective.ui.shared.composables.AppTopBar
 import com.kristinakoneva.nutritective.ui.shared.composables.BottomNavigationBar
-import com.kristinakoneva.nutritective.ui.theme.floating_button_image_size
-import com.kristinakoneva.nutritective.ui.theme.floating_button_size
-import com.kristinakoneva.nutritective.ui.theme.spacing_5_5
+import com.kristinakoneva.nutritective.ui.shared.composables.SideNavigation
 
 @Composable
 fun NavHost() {
@@ -152,32 +145,33 @@ fun NavHost() {
 
 @Composable
 fun WithBottomNavigationBar(navController: NavController, screenContent: @Composable () -> Unit) {
-    Scaffold(
-        bottomBar = { BottomNavigationBar(navController) },
-        floatingActionButtonPosition = FabPosition.Center,
-        floatingActionButton = {
-            FloatingActionButton(
-                shape = CircleShape,
-                modifier = Modifier
-                    .offset(y = spacing_5_5)
-                    .size(floating_button_size),
-                onClick = {
-                    navController.navigate(ScreenRoute.USER_SETTINGS)
+    val openSettings = { navController.navigate(ScreenRoute.USER_SETTINGS) }
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    if (isLandscape) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            SideNavigation(navController = navController, onOpenSettings = openSettings)
+            Scaffold(modifier = Modifier.weight(1f)) { padding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                ) {
+                    screenContent()
                 }
-            ) {
-                Image(
-                    modifier = Modifier.size(floating_button_image_size),
-                    painter = painterResource(id = R.mipmap.ic_launcher_round),
-                    contentDescription = stringResource(R.string.cd_open_settings)
-                )
             }
-        }) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            screenContent()
+        }
+    } else {
+        Scaffold(
+            topBar = { AppTopBar(onOpenSettings = openSettings) },
+            bottomBar = { BottomNavigationBar(navController) }
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                screenContent()
+            }
         }
     }
 }
