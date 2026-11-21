@@ -40,6 +40,7 @@ fun CommonAllergenSelectionItem(
     modifier: Modifier,
     onClick: () -> Unit,
     gridIndex: Int? = null,
+    columnCount: Int = 3,
 ) {
     val selectedLabel = stringResource(R.string.cd_selected)
     val notSelectedLabel = stringResource(R.string.cd_not_selected)
@@ -53,7 +54,7 @@ fun CommonAllergenSelectionItem(
         )
         .clickable { onClick() }
     if (gridIndex != null) {
-        itemModifier = itemModifier.gridItem(gridIndex, columnCount = 3)
+        itemModifier = itemModifier.gridItem(gridIndex, columnCount = columnCount)
     }
     var columnModifier = Modifier.fillMaxSize()
     columnModifier = if (isSelected) {

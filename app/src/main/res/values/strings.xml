@@ -59,7 +59,7 @@
     <string name="cd_selected">Selected</string>
     <string name="cd_not_selected">Not selected</string>
     <string name="cd_allergen_toggle">%1$s allergen</string>
-    <string name="cd_food_item_summary">Food item. %1$s. %2$s calories. Serving size: %3$s</string>
+    <string name="cd_food_item_summary">Food item. %1$s. Calories: %2$s. Serving Size: %3$s</string>
     <string name="cd_view_food_item_details">View details for %1$s</string>
     <string name="cd_settings_navigate">%1$s. Navigate to screen</string>
     <string name="cd_settings_navigate_after_punctuation">%1$s Navigate to screen</string>
@@ -69,8 +69,8 @@
     <string name="cd_allergen_status_for_item">Allergen check for %1$s. %2$s. %3$s</string>
     <string name="cd_nutriment">%1$s: %2$s</string>
     <string name="cd_food_product_summary">Product. %1$s by %2$s. %3$s.</string>
-    <string name="cd_recipe_summary">Recipe. %1$s from %2$s</string>
-    <string name="cd_open_recipe">Open recipe %1$s in browser</string>
+    <string name="cd_recipe_summary">Recipe. %1$s. Source: %2$s</string>
+    <string name="cd_open_recipe">View details for %1$s. Opens in browser</string>
     <string name="cd_information_section">%1$s: %2$s</string>
     <string name="cd_select_image">Select an image or take a photo</string>
     <string name="cd_scan_barcode">Scan a product barcode</string>
